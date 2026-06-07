@@ -1,0 +1,36 @@
+package com.john.study.jops_app.config.exceptions;
+
+import com.john.study.jops_app.config.base.BaseResponse;
+import com.john.study.jops_app.config.exceptions.dto.ErrorResponseDto;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+@RestControllerAdvice
+public class JobsAppExceptionHandler {
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<BaseResponse<Object>> handleException(Exception exception, WebRequest webRequest) {
+
+        return new ResponseEntity<>(BaseResponse.fail(exception.toString(), HttpStatus.INTERNAL_SERVER_ERROR.value(), new ErrorResponseDto(("Internal Server Error Duo to : " + webRequest.getDescription(false)), HttpStatus.INTERNAL_SERVER_ERROR, webRequest.getContextPath(), Instant.now())), HttpStatus.INTERNAL_SERVER_ERROR);
+
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<BaseResponse<Object>> handleException(MethodArgumentNotValidException exception, WebRequest webRequest) {
+        StringBuilder validationErrorMessage = new StringBuilder("Validation Error at : \n");
+        for(int i =0 ; i<exception.getAllErrors().size() ; i++){
+            validationErrorMessage.append("- ").append(exception.getAllErrors().get(i).getDefaultMessage()).append("\n");
+        }
+        return new ResponseEntity<>(BaseResponse.fail("Validation Error", HttpStatus.BAD_REQUEST.value(), new ErrorResponseDto(validationErrorMessage.toString(), HttpStatus.BAD_REQUEST, webRequest.getContextPath(), Instant.now())), HttpStatus.BAD_REQUEST);
+
+    }
+
+}
