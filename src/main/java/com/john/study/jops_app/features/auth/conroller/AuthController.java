@@ -35,7 +35,7 @@ public class AuthController {
     public ResponseEntity<BaseResponse<LoginResponseDto>> login(@RequestBody @Valid LoginRequestDto loginRequestDto) {
         try {
             UserDto userDto = new UserDto();
-            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequestDto.name(), loginRequestDto.password()));
+            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequestDto.email(), loginRequestDto.password()));
             return ResponseEntity.ok().body(BaseResponse.success(
                     "Login Successful",
                     200,
