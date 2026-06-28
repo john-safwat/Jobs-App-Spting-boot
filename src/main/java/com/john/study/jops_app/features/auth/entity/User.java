@@ -3,6 +3,7 @@ package com.john.study.jops_app.features.auth.entity;
 import com.john.study.jops_app.config.base.BaseEntity;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 @Entity
 @Getter
 @Setter
+@NoArgsConstructor
 public class User extends BaseEntity implements UserDetails {
 
     @Id
@@ -26,12 +28,19 @@ public class User extends BaseEntity implements UserDetails {
     private UUID id;
     @Column(name = "EMAIL", nullable = false, unique = true, updatable = false)
     private String email;
-    @Column(name = "USERNAME", nullable = false)
-    private String username;
     @Column(name = "PASSWORD", nullable = false)
     private String password;
     @Column(name = "ROLES", nullable = false)
     private String roles = "ROLE_USER";
+
+    @Column(name = "NAME")
+    private String name;
+
+    @Column(name = "MOBILE_NUMBER")
+    private String mobileNumber;
+
+    @Column(name = "ROLE")
+    private String role;
 
     @Override
     public @NonNull Collection<? extends GrantedAuthority> getAuthorities() {
@@ -45,7 +54,7 @@ public class User extends BaseEntity implements UserDetails {
 
     @Override
     public @NonNull String getUsername() {
-        return username;
+        return email;
     }
 
     @Override

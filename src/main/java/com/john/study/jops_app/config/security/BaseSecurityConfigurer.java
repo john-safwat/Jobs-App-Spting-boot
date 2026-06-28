@@ -1,5 +1,6 @@
 package com.john.study.jops_app.config.security;
 
+import com.john.study.jops_app.features.auth.service.impl.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,16 +39,16 @@ public class BaseSecurityConfigurer {
                 .build();
     }
 
-    @Bean
-    public UserDetailsManager userDetailsManager() {
-        var user = User.builder().username("john").password(passwordEncoder().encode("John@123")).roles("ADMIN").build();
-        var user2 = User.builder().username("john2").password(passwordEncoder().encode("John@123")).roles("SYS_USER").build();
-        return new InMemoryUserDetailsManager(user, user2);
-    }
+//    @Bean
+//    public UserDetailsManager userDetailsManager() {
+//        var user = User.builder().username("john").password(passwordEncoder().encode("John@123")).roles("ADMIN").build();
+//        var user2 = User.builder().username("john2").password(passwordEncoder().encode("John@123")).roles("SYS_USER").build();
+//        return new InMemoryUserDetailsManager(user, user2);
+//    }
 
     @Bean
-    public AuthenticationManager getAuthenticationManager() {
-        var authenticationManager = new DaoAuthenticationProvider(userDetailsManager());
+    public AuthenticationManager getAuthenticationManager(UserDetailsServiceImpl userDetailsService) {
+        var authenticationManager = new DaoAuthenticationProvider(userDetailsService);
         authenticationManager.setPasswordEncoder(passwordEncoder());
         return new ProviderManager(authenticationManager);
     }

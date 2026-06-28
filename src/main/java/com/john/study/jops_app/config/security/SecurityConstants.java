@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 public class SecurityConstants {
 
     public String[] publicApis() {
-        return new String[]{"/v1/auth/login"};
+        return new String[]{"/v1/auth/login", "/v1/auth/register", "api/api-docs"};
     }
 
 }
