@@ -60,6 +60,10 @@ public class JwtService {
         return extractClaim(token, claims -> claims.get("id", String.class));
     }
 
+    public String extractEmail(String token) {
+        return extractClaim(token, claims -> claims.get("email", String.class));
+    }
+
     public boolean isValid(String token, User userDetails) {
         final String id = extractUserId(token);
         return id != null && id.equals(userDetails.getId().toString()) && !isExpired(token);

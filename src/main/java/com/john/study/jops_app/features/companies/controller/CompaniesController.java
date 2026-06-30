@@ -30,7 +30,7 @@ public class CompaniesController {
     private final ICompaniesService companiesService;
 
     @GetMapping(path = {"", "/"})
-    @PostAuthorize("hasAnyRole('SYS_USER')")
+    @PostAuthorize("hasAnyRole('USER')")
     public ResponseEntity<BaseResponse<Map<String, Object>>> getCompanies() {
 
         var companies = companiesService.getAllCompanies();

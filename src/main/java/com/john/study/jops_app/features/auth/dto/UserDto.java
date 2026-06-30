@@ -16,7 +16,7 @@ public class UserDto {
     private String name;
     private String email;
     private String mobileNumber;
-    private String role;
+    private String roles;
     private Instant createdAt;
 
 }

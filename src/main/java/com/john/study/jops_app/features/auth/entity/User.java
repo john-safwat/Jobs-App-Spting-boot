@@ -39,9 +39,6 @@ public class User extends BaseEntity implements UserDetails {
     @Column(name = "MOBILE_NUMBER")
     private String mobileNumber;
 
-    @Column(name = "ROLE")
-    private String role;
-
     @Override
     public @NonNull Collection<? extends GrantedAuthority> getAuthorities() {
         return Arrays.stream(roles.split(",")).map(SimpleGrantedAuthority::new).collect(Collectors.toList());

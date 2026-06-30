@@ -12,12 +12,14 @@ import org.springframework.security.config.annotation.authentication.configurers
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.provisioning.UserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -25,6 +27,7 @@ import org.springframework.security.web.SecurityFilterChain;
 public class BaseSecurityConfigurer {
 
     private final SecurityConstants securityConstants;
+    private final JwtAuthFilter authFilter;
 
     @Bean
     SecurityFilterChain defaultSecurity(HttpSecurity http) {
@@ -34,17 +37,11 @@ public class BaseSecurityConfigurer {
                         .requestMatchers(securityConstants.publicApis()).permitAll()
                         .anyRequest().authenticated()
                 )
-                .formLogin(Customizer.withDefaults())
-                .httpBasic(Customizer.withDefaults())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(authFilter , UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
 
-//    @Bean
-//    public UserDetailsManager userDetailsManager() {
-//        var user = User.builder().username("john").password(passwordEncoder().encode("John@123")).roles("ADMIN").build();
-//        var user2 = User.builder().username("john2").password(passwordEncoder().encode("John@123")).roles("SYS_USER").build();
-//        return new InMemoryUserDetailsManager(user, user2);
-//    }
 
     @Bean
     public AuthenticationManager getAuthenticationManager(UserDetailsServiceImpl userDetailsService) {
