@@ -8,6 +8,7 @@ import com.john.study.jops_app.features.auth.dto.LoginResponseDto;
 import com.john.study.jops_app.features.auth.dto.RegisterRequestDto;
 import com.john.study.jops_app.features.auth.dto.UserDto;
 import com.john.study.jops_app.features.auth.entity.User;
+import com.john.study.jops_app.features.auth.entity.UserRole;
 import com.john.study.jops_app.features.auth.mapper.UserMapper;
 import com.john.study.jops_app.features.auth.repository.UsersRepository;
 import com.john.study.jops_app.features.auth.service.IUserService;
@@ -37,6 +38,7 @@ public class IUserServiceImpl implements IUserService {
             }
             var user = userMapper.mapUserDtoToUser(requestDto);
             user.setPassword(passwordEncoder.encode(requestDto.password()));
+            user.getRoles().add(UserRole.USER);
             user = usersRepository.save(user);
             var token = jwtService.generateToken(user);
             var refreshToken = jwtService.generateRefreshToken(user.getId().toString());

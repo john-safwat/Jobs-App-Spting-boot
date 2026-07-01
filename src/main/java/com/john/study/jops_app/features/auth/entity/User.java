@@ -11,9 +11,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Table(name = "users")
@@ -30,9 +28,15 @@ public class User extends BaseEntity implements UserDetails {
     private String email;
     @Column(name = "PASSWORD", nullable = false)
     private String password;
-    @Column(name = "ROLES", nullable = false)
-    private String roles = "ROLE_USER";
 
+    @ElementCollection(fetch = FetchType.EAGER)          // load roles with the user
+    @CollectionTable(
+            name = "user_roles",                             // the join table
+            joinColumns = @JoinColumn(name = "user_id")
+    )
+    @Enumerated(EnumType.STRING)                          // store "USER"/"ADMIN" as text
+    @Column(name = "role")
+    private Set<UserRole> roles = new HashSet<>();
     @Column(name = "NAME")
     private String name;
 
@@ -41,7 +45,10 @@ public class User extends BaseEntity implements UserDetails {
 
     @Override
     public @NonNull Collection<? extends GrantedAuthority> getAuthorities() {
-        return Arrays.stream(roles.split(",")).map(SimpleGrantedAuthority::new).collect(Collectors.toList());
+        return roles.stream()
+                .map(role -> new SimpleGrantedAuthority(role.getRole()))
+                .collect(Collectors.toList());
+
     }
 
     @Override
