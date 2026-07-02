@@ -1,11 +1,13 @@
 package com.john.study.jops_app.config.security;
 
 import com.john.study.jops_app.features.auth.entity.User;
+import com.john.study.jops_app.features.auth.repository.UsersRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -23,8 +25,8 @@ import java.util.Arrays;
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
-    private final UserDetailsService userDetailsService;
     private final SecurityConstants securityConstants;
+    private final UsersRepository usersRepository;
     @Qualifier("handlerExceptionResolver")
     private final HandlerExceptionResolver handlerExceptionResolver;
 
@@ -44,7 +46,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             var email = jwtService.extractEmail(authToken);
 
             if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                User user = (User) userDetailsService.loadUserByUsername(email);
+                var user = usersRepository.findUserByEmail(email).orElseThrow(() -> new BadCredentialsException("User not found"));
                 if (jwtService.isValid(authToken, user)) {
                     UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                     authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

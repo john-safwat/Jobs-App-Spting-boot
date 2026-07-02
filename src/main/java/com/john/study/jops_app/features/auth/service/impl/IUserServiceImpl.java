@@ -15,7 +15,9 @@ import com.john.study.jops_app.features.auth.service.IUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.authentication.password.CompromisedPasswordChecker;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +30,7 @@ public class IUserServiceImpl implements IUserService {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
+    private final CompromisedPasswordChecker compromisedPasswordChecker;
 
     @Override
     public BaseResponse<LoginResponseDto> registerUser(RegisterRequestDto requestDto) {
@@ -37,6 +40,12 @@ public class IUserServiceImpl implements IUserService {
                 return BaseResponse.fail("User already exists", HttpStatus.CONFLICT.value(), null);
             }
             var user = userMapper.mapUserDtoToUser(requestDto);
+
+            var compromised =compromisedPasswordChecker.check(user.getPassword());
+            if(compromised.isCompromised()){
+                return BaseResponse.fail("Password is compromised and not allowed", HttpStatus.BAD_REQUEST.value(), null);
+            }
+
             user.setPassword(passwordEncoder.encode(requestDto.password()));
             user.getRoles().add(UserRole.USER);
             user = usersRepository.save(user);
@@ -59,7 +68,9 @@ public class IUserServiceImpl implements IUserService {
     public BaseResponse<LoginResponseDto> login(LoginRequestDto loginRequestDto) {
         try{
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequestDto.email(), loginRequestDto.password()));
-            var user = usersRepository.findUserByEmail(loginRequestDto.email());
+            var user = usersRepository.findUserByEmail(loginRequestDto.email()).orElseThrow(
+                    () -> new BadCredentialsException("User not found")
+            );
             var token = jwtService.generateToken(user);
             var refreshToken = jwtService.generateRefreshToken(user.getId().toString());
             return BaseResponse.success(
